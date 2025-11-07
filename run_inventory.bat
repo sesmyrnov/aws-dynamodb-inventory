@@ -48,7 +48,8 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 REM Check if AWS credentials are configured
-!PYTHON_CMD! -c "import boto3; boto3.Session().get_credentials()" >nul 2>&1
+REM Using a safer method that checks for configuration without exposing credentials
+!PYTHON_CMD! -c "import boto3; import sys; session = boto3.Session(); creds = session.get_credentials(); sys.exit(0 if creds else 1)" >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] AWS credentials are not configured.
     echo [INFO] Please configure AWS credentials using one of the following methods:

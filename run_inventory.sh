@@ -47,7 +47,8 @@ if ! python3 -c "import boto3" 2>/dev/null; then
 fi
 
 # Check if AWS credentials are configured
-if ! python3 -c "import boto3; boto3.Session().get_credentials()" 2>/dev/null; then
+# Using a safer method that checks for configuration without exposing credentials
+if ! python3 -c "import boto3; import sys; session = boto3.Session(); creds = session.get_credentials(); sys.exit(0 if creds else 1)" 2>/dev/null; then
     print_error "AWS credentials are not configured."
     print_info "Please configure AWS credentials using one of the following methods:"
     print_info "  1. AWS CLI: aws configure"

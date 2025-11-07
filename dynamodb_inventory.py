@@ -25,12 +25,16 @@ def get_all_regions() -> List[str]:
         return sorted(regions)
     except Exception as e:
         print(f"Error fetching regions: {e}", file=sys.stderr)
-        # Fallback to common regions if API call fails
+        # Fallback to comprehensive list of regions if API call fails
+        # Note: This list should be updated periodically as AWS adds new regions
         return [
-            'us-east-1', 'us-east-2', 'us-west-1', 'us-west-2',
-            'eu-west-1', 'eu-west-2', 'eu-west-3', 'eu-central-1',
-            'ap-southeast-1', 'ap-southeast-2', 'ap-northeast-1',
-            'ap-northeast-2', 'ap-south-1', 'sa-east-1', 'ca-central-1'
+            'af-south-1', 'ap-east-1', 'ap-northeast-1', 'ap-northeast-2',
+            'ap-northeast-3', 'ap-south-1', 'ap-south-2', 'ap-southeast-1',
+            'ap-southeast-2', 'ap-southeast-3', 'ap-southeast-4', 'ca-central-1',
+            'eu-central-1', 'eu-central-2', 'eu-north-1', 'eu-south-1',
+            'eu-south-2', 'eu-west-1', 'eu-west-2', 'eu-west-3',
+            'il-central-1', 'me-central-1', 'me-south-1', 'sa-east-1',
+            'us-east-1', 'us-east-2', 'us-west-1', 'us-west-2'
         ]
 
 
@@ -105,7 +109,12 @@ def get_table_details(dynamodb_client, table_name: str) -> Dict[str, Any]:
         return details
     except Exception as e:
         print(f"Error getting details for table {table_name}: {e}", file=sys.stderr)
-        return None
+        # Return a basic error structure instead of None to track failures
+        return {
+            'TableName': table_name,
+            'Error': str(e),
+            'TableStatus': 'ERROR'
+        }
 
 
 def inventory_dynamodb_tables(regions: List[str] = None) -> List[Dict[str, Any]]:
@@ -138,9 +147,12 @@ def inventory_dynamodb_tables(regions: List[str] = None) -> List[Dict[str, Any]]
                     print(f"    Processing table: {table_name}")
                     details = get_table_details(dynamodb_client, table_name)
                     
-                    if details:
+                    # Only add if not an error
+                    if details and details.get('TableStatus') != 'ERROR':
                         details['Region'] = region
                         inventory.append(details)
+                    elif details:
+                        print(f"    Skipping table due to error: {details.get('Error')}", file=sys.stderr)
             else:
                 print(f"  No tables found in {region}")
                 
@@ -201,7 +213,8 @@ def save_to_csv(inventory: List[Dict[str, Any]], filename: str):
                     'GlobalSecondaryIndexCount': len(table.get('GlobalSecondaryIndexes', [])),
                     'LocalSecondaryIndexCount': len(table.get('LocalSecondaryIndexes', [])),
                     'StreamEnabled': bool(table.get('StreamSpecification', {}).get('StreamEnabled')),
-                    'SSEEnabled': bool(table.get('SSEDescription', {}).get('Status') == 'ENABLED'),
+                    'SSEEnabled': bool(table.get('SSEDescription', {}).get('Status') == 'ENABLED' or 
+                                      table.get('SSEDescription', {}).get('SSEType')),  # Account for default encryption
                     'PointInTimeRecoveryEnabled': table.get('PointInTimeRecoveryEnabled', False),
                     'TagCount': len(table.get('Tags', []))
                 }

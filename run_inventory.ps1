@@ -66,7 +66,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # Check if AWS credentials are configured
-$credsCheck = & $pythonCmd -c "import boto3; boto3.Session().get_credentials()" 2>&1
+# Using a safer method that checks for configuration without exposing credentials
+$credsCheck = & $pythonCmd -c "import boto3; import sys; session = boto3.Session(); creds = session.get_credentials(); sys.exit(0 if creds else 1)" 2>&1
 if ($LASTEXITCODE -ne 0) {
     Write-ErrorMessage "AWS credentials are not configured."
     Write-InfoMessage "Please configure AWS credentials using one of the following methods:"
