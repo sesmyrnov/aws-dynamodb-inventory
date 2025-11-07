@@ -108,11 +108,12 @@ def get_table_details(dynamodb_client, table_name: str) -> Dict[str, Any]:
         
         return details
     except Exception as e:
-        print(f"Error getting details for table {table_name}: {e}", file=sys.stderr)
+        # Log error without full exception details to avoid potential sensitive data exposure
+        print(f"Error getting details for table {table_name}: Access denied or table unavailable", file=sys.stderr)
         # Return a basic error structure instead of None to track failures
         return {
             'TableName': table_name,
-            'Error': str(e),
+            'Error': 'Access denied or table unavailable',
             'TableStatus': 'ERROR'
         }
 
@@ -152,7 +153,8 @@ def inventory_dynamodb_tables(regions: List[str] = None) -> List[Dict[str, Any]]
                         details['Region'] = region
                         inventory.append(details)
                     elif details:
-                        print(f"    Skipping table due to error: {details.get('Error')}", file=sys.stderr)
+                        # Log error without full details to avoid potential sensitive data exposure
+                        print(f"    Skipping table {table_name} due to access or permission error", file=sys.stderr)
             else:
                 print(f"  No tables found in {region}")
                 
