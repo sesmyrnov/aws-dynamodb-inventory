@@ -51,16 +51,16 @@ Write-InfoMessage "Using Python: $pythonCmd"
 $boto3Check = & $pythonCmd -c "import boto3" 2>&1
 if ($LASTEXITCODE -ne 0) {
     Write-WarningMessage "boto3 library is not installed."
-    Write-InfoMessage "Installing boto3..."
+    Write-InfoMessage "Installing boto3 (user-level installation)..."
     
     try {
-        & $pythonCmd -m pip install boto3
+        & $pythonCmd -m pip install --user boto3
         if ($LASTEXITCODE -ne 0) {
             throw "pip install failed"
         }
     }
     catch {
-        Write-ErrorMessage "Failed to install boto3. Please install it manually with: pip install boto3"
+        Write-ErrorMessage "Failed to install boto3. Please install it manually with: pip install --user boto3"
         exit 1
     }
 }

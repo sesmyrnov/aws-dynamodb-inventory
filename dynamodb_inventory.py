@@ -215,8 +215,9 @@ def save_to_csv(inventory: List[Dict[str, Any]], filename: str):
                     'GlobalSecondaryIndexCount': len(table.get('GlobalSecondaryIndexes', [])),
                     'LocalSecondaryIndexCount': len(table.get('LocalSecondaryIndexes', [])),
                     'StreamEnabled': bool(table.get('StreamSpecification', {}).get('StreamEnabled')),
-                    'SSEEnabled': bool(table.get('SSEDescription', {}).get('Status') == 'ENABLED' or 
-                                      table.get('SSEDescription', {}).get('SSEType')),  # Account for default encryption
+                    'SSEEnabled': table.get('SSEDescription', {}).get('Status') == 'ENABLED' or 
+                                 (bool(table.get('SSEDescription', {}).get('SSEType')) and 
+                                  table.get('SSEDescription', {}).get('Status') != 'DISABLED'),
                     'PointInTimeRecoveryEnabled': table.get('PointInTimeRecoveryEnabled', False),
                     'TagCount': len(table.get('Tags', []))
                 }

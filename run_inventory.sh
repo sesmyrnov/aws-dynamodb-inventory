@@ -39,9 +39,9 @@ fi
 # Check if boto3 is installed
 if ! python3 -c "import boto3" 2>/dev/null; then
     print_warning "boto3 library is not installed."
-    print_info "Installing boto3..."
-    pip3 install boto3 || {
-        print_error "Failed to install boto3. Please install it manually with: pip3 install boto3"
+    print_info "Installing boto3 (user-level installation)..."
+    pip3 install --user boto3 || {
+        print_error "Failed to install boto3. Please install it manually with: pip3 install --user boto3"
         exit 1
     }
 fi

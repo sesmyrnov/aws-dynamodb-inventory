@@ -39,10 +39,10 @@ REM Check if boto3 is installed
 !PYTHON_CMD! -c "import boto3" >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
     echo [WARNING] boto3 library is not installed.
-    echo [INFO] Installing boto3...
-    !PYTHON_CMD! -m pip install boto3
+    echo [INFO] Installing boto3 (user-level installation)...
+    !PYTHON_CMD! -m pip install --user boto3
     if !ERRORLEVEL! NEQ 0 (
-        echo [ERROR] Failed to install boto3. Please install it manually with: pip install boto3
+        echo [ERROR] Failed to install boto3. Please install it manually with: pip install --user boto3
         exit /b 1
     )
 )
